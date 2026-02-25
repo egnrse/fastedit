@@ -1,7 +1,7 @@
 /**
-* The fastwiki plugin loads 'do' actions as AJAX requests when possible, to speed up the page. It also adds section editing.
+* The fastedit plugin loads 'do' actions as AJAX requests when possible, to speed up the page. It also adds section editing.
 */
-var plugin_fastwiki = (function($) {
+var plugin_fastedit = (function($) {
 	var m_viewMode, m_origViewMode, m_prevView; // show, edit, subscribe etc
 	var m_isSecedit, m_wasSecedit;
 	var m_hasDraft;
@@ -9,7 +9,7 @@ var plugin_fastwiki = (function($) {
 	var m_content;
 	var m_initialId;
 	var m_debug = document.location.host == 'localhost';
-	var m_cache = new CPageCache(JSINFO.fastwiki.preload_per_page, JSINFO.fastwiki.preload_batchsize, m_debug);
+	var m_cache = new CPageCache(JSINFO.fastedit.preload_per_page, JSINFO.fastedit.preload_batchsize, m_debug);
 	// Unsupported actions, and reason for lack of support:
 	// login, register and resendpwd: Templates, plugins or future versions of dokuwiki might make them https.
 	// admin: Admin can change things outside the main content area.
@@ -32,28 +32,28 @@ var plugin_fastwiki = (function($) {
 			m_viewMode = urlParams['do'] || 'show';
 			if (!m_supportedActions[m_viewMode])
 				m_viewMode = 'unsupported';
-			else if (window.tpl_fastwiki_startmode_support && !(m_viewMode in tpl_fastwiki_startmode_support))
+			else if (window.tpl_fastedit_startmode_support && !(m_viewMode in tpl_fastedit_startmode_support))
 				m_viewMode = 'unsupported';
 		}
 		m_origViewMode = m_viewMode;
 
-		// plugin_fastwiki_marker was added by the action plugin. It makes it possible to find the main content area regardless of the template used.
-		m_content = $('.plugin_fastwiki_marker').parent();
+		// plugin_fastedit_marker was added by the action plugin. It makes it possible to find the main content area regardless of the template used.
+		m_content = $('.plugin_fastedit_marker').parent();
 		m_content.addClass('content_initial');
 		m_initialId = m_content.attr('id');
 
 		m_modeClassElt = m_content.hasClass('dokuwiki') ? m_content : $(m_content.parents('.dokuwiki')[0] || document.body);
 
-		$(window).trigger('fastwiki:init', [m_viewMode]);
+		$(window).trigger('fastedit:init', [m_viewMode]);
 
-		if (JSINFO.fastwiki.fastpages)
+		if (JSINFO.fastedit.fastpages)
 			fixActionLinks(document.body);
 
 		// The feature is not supported by IE 9 and below.
-		if (JSINFO.fastwiki.fastshow && (m_origViewMode != 'show' || !window.history || !history.pushState))
-			JSINFO.fastwiki.fastshow = false;
+		if (JSINFO.fastedit.fastshow && (m_origViewMode != 'show' || !window.history || !history.pushState))
+			JSINFO.fastedit.fastshow = false;
 
-		if (JSINFO.fastwiki.fastshow)
+		if (JSINFO.fastedit.fastshow)
 			m_browserHistory.init(load);
 	});
 
@@ -76,7 +76,7 @@ var plugin_fastwiki = (function($) {
 
 		// Intercept all action (do=) urls, switching them to AJAX.
 		$('a[href *= "?do="]', elt).click(function(e) {
-			if (this.href.indexOf('block_fastwiki') < 0) {
+			if (this.href.indexOf('block_fastedit') < 0) {
 				var curPathId = JSINFO.id.replace(/:/g, '/');
 				var aPathId = this.href.replace(/\?.*$/, '').replace(/:/g, '/');
 				// The magic only works if the do= is for the current page.
@@ -125,7 +125,7 @@ var plugin_fastwiki = (function($) {
 						load('show');
 						e.preventDefault();
 					}
-					else if (JSINFO.fastwiki.fastshow) {
+					else if (JSINFO.fastedit.fastshow) {
 						var numParams = href.split('=').length;
 						if (href.indexOf('id=') >= 0)
 							numParams--;
@@ -144,7 +144,7 @@ var plugin_fastwiki = (function($) {
 		}
 
 		// Inline section edit
-		if (JSINFO.fastwiki.secedit) {
+		if (JSINFO.fastedit.secedit) {
 			$('.editbutton_section .btn_secedit input[type=submit], .editbutton_section .btn_secedit button', elt).click(function(e) {
 				e.preventDefault();
 				var form = $(this).parents('form');
@@ -152,7 +152,7 @@ var plugin_fastwiki = (function($) {
 			});
 		}
 
-		if (JSINFO.fastwiki.preload)
+		if (JSINFO.fastedit.preload)
 			m_cache.load(elt, m_browserHistory);
 	}
 
@@ -264,7 +264,7 @@ var plugin_fastwiki = (function($) {
 		}
 
 		dw_editor.init();
-		dw_locktimer.init(JSINFO.fastwiki.locktime, JSINFO.fastwiki.usedraft);
+		dw_locktimer.init(JSINFO.fastedit.locktime, JSINFO.fastedit.usedraft);
 
 		// From edit.js
 		var $editform = $('#dw__editform');
@@ -300,7 +300,7 @@ var plugin_fastwiki = (function($) {
 		window.onunload = deleteDraft;
 
 		$('#edbtn__preview').click(function(e) {
-			if (JSINFO.fastwiki.preview) {
+			if (JSINFO.fastedit.preview) {
 				e.preventDefault();
 				_preview(m_pageObjs.sectionForm);
 				m_hasDraft = true;
@@ -339,11 +339,11 @@ var plugin_fastwiki = (function($) {
 			textChanged = false;
 
 			// Do a fast save if we started on 'show' and we're not creating or deleting the page.
-			if (JSINFO.fastwiki.save && m_origViewMode == 'show' && $edit_text.val().length>0 && m_pageObjs.content.length>0) {
+			if (JSINFO.fastedit.save && m_origViewMode == 'show' && $edit_text.val().length>0 && m_pageObjs.content.length>0) {
 				e.preventDefault();
 				load('save', null, _formToObj($('#dw__editform')));
 			}
-			// Invalidate the cache if fastwiki.save is off. If it's on, the cache will be updated after save.
+			// Invalidate the cache if fastedit.save is off. If it's on, the cache will be updated after save.
 			else
 				m_cache.remove(JSINFO.id);
 
@@ -633,7 +633,7 @@ var plugin_fastwiki = (function($) {
 			// Update TOC. The default behavior is just to leave it in place, where it comes in.
 			newToc = $('.fwJustincase').removeClass('fwJustincase');
 			if (m_viewMode == 'show')
-				$(window).trigger('fastwiki:updateToc', [newToc]);
+				$(window).trigger('fastedit:updateToc', [newToc]);
 
 			// Initialize TOC. Must happen after m_actionEffects, which can overwrite the HTML and lose events.
 			if (hasNewToc)
@@ -653,7 +653,7 @@ var plugin_fastwiki = (function($) {
 			if (!insertLoc)
 				dw_behaviour.init();
 
-			$(window).trigger('fastwiki:afterSwitch', [m_pageObjs.sectionForm?'show':m_viewMode, !!m_pageObjs.sectionForm, m_prevView]);
+			$(window).trigger('fastedit:afterSwitch', [m_pageObjs.sectionForm?'show':m_viewMode, !!m_pageObjs.sectionForm, m_prevView]);
 
 			if (!m_isSecedit && !m_wasSecedit) {
 				setTimeout(function() {
@@ -694,7 +694,7 @@ var plugin_fastwiki = (function($) {
 			// Special error conditions
 			if (data == 'PERMISSION_CHANGE') {
 				delete params.partial;
-				delete params.fastwiki_compareid;
+				delete params.fastedit_compareid;
 				var url = m_browserHistory.getBaseUrl() + '?' + $.param(params);
 				document.location.href = url;
 			}
@@ -764,7 +764,7 @@ var plugin_fastwiki = (function($) {
 				}
 
 				_setBodyClass(page);
-				$(window).trigger('fastwiki:afterSwitch', [m_pageObjs.sectionForm?'show':m_viewMode, !!m_pageObjs.sectionForm]);
+				$(window).trigger('fastedit:afterSwitch', [m_pageObjs.sectionForm?'show':m_viewMode, !!m_pageObjs.sectionForm]);
 			}
 			if (callback)
 				callback();

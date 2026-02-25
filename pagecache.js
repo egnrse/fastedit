@@ -87,15 +87,15 @@ function CPageCache(maxSize, batchSize, debug) {
 			for (var x=0; x<Math.ceil(idsA.length / batchSize); x++) {
 				var sublist = idsA.slice(x*batchSize, (x+1)*batchSize);
 				var params = {partial: 1};
-				params['do'] = 'fastwiki_preload';
-				params.fastwiki_preload_pages = sublist.join(',');
+				params['do'] = 'fastedit_preload';
+				params.fastedit_preload_pages = sublist.join(',');
 				requests.push(params);
 			}
 
 			function doPost(params) {
-				m_debug && console.log("Preloading " + params.fastwiki_preload_pages);
+				m_debug && console.log("Preloading " + params.fastedit_preload_pages);
 				$.post(DOKU_BASE + 'doku.php', params, function(data) {
-					var pages = data.split(JSINFO.fastwiki.preload_head);
+					var pages = data.split(JSINFO.fastedit.preload_head);
 					for (var p=0; p<pages.length; p++) {
 						var line1End = pages[p].indexOf('\n');
 						var id = pages[p].substr(0, line1End);

@@ -1,7 +1,7 @@
-base    fastwiki
-author  Eli Fenton
-email   undisclosed@undisclosed.org
-date    2024-02-10
-name    Fastwiki Plugin
+base    fastedit
+author  Elia Nitsche
+email   nitscheelia@gmail.com
+date    2026-02-24
+name    Fastedit Plugin
 desc    Speed up DokuWiki with AJAX page loads, and inline previews and sectionedit.
-url     https://www.dokuwiki.org/plugin:fastwiki
+url     https://www.dokuwiki.org/plugin:fastedit

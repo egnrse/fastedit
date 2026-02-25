@@ -1,14 +1,14 @@
 /**
 * If the template doesn't natively support this plugin, go through some hard-coded cases to create reasonable coverage.
 */
-if (!window.tpl_fastwiki_support) {
+if (!window.tpl_fastedit_support) {
 	(function($) {
 		var m_showRow, m_editRow;
 
 		var m_utils = {
 			makeShowLink: function(url) {
 				url = url.replace(/\?do=.*$/, '');
-				return '<a href="' + url + '" class="action show" accesskey="v" rel="nofollow" title="' + JSINFO.fastwiki.text_btn_show + ' [V]"><span>' + JSINFO.fastwiki.text_btn_show + '</span></a>';
+				return '<a href="' + url + '" class="action show" accesskey="v" rel="nofollow" title="' + JSINFO.fastedit.text_btn_show + ' [V]"><span>' + JSINFO.fastedit.text_btn_show + '</span></a>';
 			},
 
 			// Add a "show" link for templates which have a <ul> list of action links.
@@ -30,7 +30,7 @@ if (!window.tpl_fastwiki_support) {
 				var showBtn = $('.button.btn_show', showParent);
 				if (showBtn.length == 0) {
 					var url = $('form.button', allButtons)[0].action;
-					showBtnHtml = '<form class="button btn_show" method="get" action="' + url + '"><div class="no"><input type="hidden" name="do" value=""><input type="submit" value="' + JSINFO.fastwiki.text_btn_show + '" class="button" accesskey="v" title="' + JSINFO.fastwiki.text_btn_show + ' [V]"></div></form>';
+					showBtnHtml = '<form class="button btn_show" method="get" action="' + url + '"><div class="no"><input type="hidden" name="do" value=""><input type="submit" value="' + JSINFO.fastedit.text_btn_show + '" class="button" accesskey="v" title="' + JSINFO.fastedit.text_btn_show + ' [V]"></div></form>';
 					showParent.each(function(idx, elt) {
 						var newBtn = $(showBtnHtml);
 						showBtn = showBtn.add(newBtn);
@@ -48,12 +48,12 @@ if (!window.tpl_fastwiki_support) {
 		if ($('#dokuwiki__pagetools').length > 0) {
 			var hasSidebar = $('.showSidebar.hasSidebar').length > 0;
 			// Only show is supported as a start mode, because otherwise, we'd have to add pagetools for each action and check for actions being allowed.
-			window.tpl_fastwiki_startmode_support = {show:1};
+			window.tpl_fastedit_startmode_support = {show:1};
 			$(window).on({
-				'fastwiki:init': function(e, mode) {
+				'fastedit:init': function(e, mode) {
 					m_utils.makeShowRowLI($("#dokuwiki__pagetools ul"), mode);
 				},
-				'fastwiki:afterSwitch': function(e, mode, isSectionEdit, prevMode) {
+				'fastedit:afterSwitch': function(e, mode, isSectionEdit, prevMode) {
 					// The dokuwiki template hides the sidebar in non-show modes
 					if (hasSidebar) {
 						$("#dokuwiki__top").toggleClass("showSidebar hasSidebar", mode == 'show');
@@ -64,10 +64,10 @@ if (!window.tpl_fastwiki_support) {
 			});
 		}
 		// arctic
-		else if (JSINFO.fastwiki.templatename == 'arctic') {
-			window.tpl_fastwiki_startmode_support = {show:1};
+		else if (JSINFO.fastedit.templatename == 'arctic') {
+			window.tpl_fastedit_startmode_support = {show:1};
 			$(window).on({
-				'fastwiki:init': function(e, mode) {
+				'fastedit:init': function(e, mode) {
 					var buttonBars = $('#bar__bottom, #bar__top');
 					if ($('.button', buttonBars).length > 0)
 						m_utils.fixButtons($('.bar-left'), buttonBars, mode);
@@ -86,7 +86,7 @@ if (!window.tpl_fastwiki_support) {
 						}
 					}
 				},
-				'fastwiki:afterSwitch': function(e, mode, isSectionEdit, prevMode) {
+				'fastedit:afterSwitch': function(e, mode, isSectionEdit, prevMode) {
 					m_showRow.toggle(mode != 'show');
 					m_editRow.toggle(mode != 'edit' && mode != 'draft');
 					$(".left_sidebar, .right_sidebar").css('display', mode=='show' ? '' : 'none');
@@ -95,18 +95,18 @@ if (!window.tpl_fastwiki_support) {
 		}
 		// starterbootstrap
 		else if ($('ul.nav.navbar-nav').length > 0) {
-			window.tpl_fastwiki_startmode_support = {show:1};
+			window.tpl_fastedit_startmode_support = {show:1};
 			$(window).on({
-				'fastwiki:init': function(e, mode) {
+				'fastedit:init': function(e, mode) {
 					var pagetools = $("ul.nav.navbar-nav");
 					m_utils.makeShowRowLI(pagetools, mode);
 					m_editRow = $($('li', pagetools)[0]);
 				},
-				'fastwiki:afterSwitch': function(e, mode, isSectionEdit, prevMode) {
+				'fastedit:afterSwitch': function(e, mode, isSectionEdit, prevMode) {
 					m_showRow.toggle(mode != 'show');
 					m_editRow.toggle(mode != 'edit' && mode != 'draft');
 				},
-				'fastwiki:updateToc': function(e, tocObj) {
+				'fastedit:updateToc': function(e, tocObj) {
 					$('#dw_toc').remove();
 
 					if (tocObj.length > 0)
@@ -118,7 +118,7 @@ if (!window.tpl_fastwiki_support) {
 		// scanlines
 		else if ($('.stylehead .bar_top .bar_top_content').length > 0) {
 			$(window).on({
-				'fastwiki:init': function(e, mode) {
+				'fastedit:init': function(e, mode) {
 					// If the toolbox is enabled.
 					var toolbox = $(".sidebar_content .li_toolbox ul");
 					m_utils.makeShowRowLI(toolbox, mode);
@@ -127,7 +127,7 @@ if (!window.tpl_fastwiki_support) {
 					// Button bar
 					m_utils.fixButtons($('.bar_bottom_content .bar-right'), $('.bar_bottom_content .bar-right'), mode);
 				},
-				'fastwiki:afterSwitch': function(e, mode, isSectionEdit, prevMode) {
+				'fastedit:afterSwitch': function(e, mode, isSectionEdit, prevMode) {
 					$(".right_sidebar, .left_sidebar").css('display', mode=='edit' ? 'none' : '');
 					m_showRow.toggle(mode != 'show');
 					m_editRow.toggle(mode != 'edit' && mode != 'draft');

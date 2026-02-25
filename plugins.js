@@ -2,7 +2,7 @@
 
 // Hidden plugin
 if (window.installPluginHiddenJS) {
-	jQuery(window).on('fastwiki:afterSwitch', function(evt, viewMode, isSectionEdit, prevViewMode) {
+	jQuery(window).on('fastedit:afterSwitch', function(evt, viewMode, isSectionEdit, prevViewMode) {
 		// First uninstall.
 		jQuery(".hiddenActive, .hiddenSwitch").each(function(){
 			jQuery(this).off('click');

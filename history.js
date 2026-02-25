@@ -68,9 +68,9 @@ function CBrowserHistory() {
 		var ns = pageid.replace(/:[^:]+$/, '');
 
 		if (!force) {
-			if (JSINFO.fastwiki.fastshow_same_ns && ns != JSINFO.namespace)
+			if (JSINFO.fastedit.fastshow_same_ns && ns != JSINFO.namespace)
 				return false;
-			var incl = JSINFO.fastwiki.fastshow_include, excl = JSINFO.fastwiki.fastshow_exclude;
+			var incl = JSINFO.fastedit.fastshow_include, excl = JSINFO.fastedit.fastshow_exclude;
 			// Include namespaces and pages
 			if (incl && !pageid.match('^(' + incl.split(/\s*,\s*/).join('|') + ')'))
 				return false;
@@ -141,7 +141,7 @@ function CBrowserHistory() {
 		m_curBaseUrl = base(newpage); //TODO: Always?
 		var prevpage = document.location.href;
 
-		m_loadPageFunc('show', null, {fastwiki_compareid:oldid}, true, function() {
+		m_loadPageFunc('show', null, {fastedit_compareid:oldid}, true, function() {
 			setTimeout(function() {
 				if (!m_inPopState) {
 					// If we do things like save and subscribe, we end up back on 'show'.
@@ -152,7 +152,7 @@ function CBrowserHistory() {
 						history.replaceState({url: prevpage, title: document.title}, "", prevpage);
 					//	if (m_viewMode == 'show' || m_prevViewMode == 'show') { //TODO
 							history.pushState({url: newpage, title: document.title}, "", newpage);
-							$(window).trigger('fastwiki:afterIdChange', [prevpage, m_curBaseUrl]);
+							$(window).trigger('fastedit:afterIdChange', [prevpage, m_curBaseUrl]);
 					//	}
 					//}
 				}

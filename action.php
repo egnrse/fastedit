@@ -3,13 +3,13 @@ if (!defined('DOKU_INC'))
 	die();
 
 /**
- * Fastwiki plugin, used for inline section editing, and loading of do= actions without a page refresh.
+ * fastedit plugin, used for inline section editing, and loading of do= actions without a page refresh.
  *
- * @see http://dokuwiki.org/plugin:fastwiki
+ * @see http://dokuwiki.org/plugin:fastedit
  * @license GPL 2 http://www.gnu.org/licenses/gpl-2.0.html
  * @author Eli Fenton
  */
-class action_plugin_fastwiki extends DokuWiki_Action_Plugin {
+class action_plugin_fastedit extends DokuWiki_Action_Plugin {
 	protected $m_inPartial = false;
 	protected $m_no_content = false;
 	protected $m_preload_head = '====47hsjwycv782nwncv8b920m8bv72jmdm3929bno3b3====';
@@ -48,12 +48,12 @@ class action_plugin_fastwiki extends DokuWiki_Action_Plugin {
 			$this->m_inPartial = true;
 			// Because so much is declared in global scope in doku.php, it's impossible to call tpl_content() without
 			// rendering the whole template. This hack loads a blank template, so we only render the page's inner content.
-			$conf['template'] = '../plugins/fastwiki/tplblank';
+			$conf['template'] = '../plugins/fastedit/tplblank';
 		}
 		else {
 			global $lang, $JSINFO;
 
-			$JSINFO['fastwiki'] = array(
+			$JSINFO['fastedit'] = array(
 				// Configuration
 				'secedit'       => $this->getConf('secedit'),
 				'preview'       => $this->getConf('preview'),
@@ -89,7 +89,7 @@ class action_plugin_fastwiki extends DokuWiki_Action_Plugin {
 	public function override_loadskin(Doku_Event &$event, $param) {
 		global $conf;
 		if ($this->m_inPartial)
-			$conf['template'] = '../plugins/fastwiki/tplblank';
+			$conf['template'] = '../plugins/fastedit/tplblank';
 	}
 
 
@@ -100,7 +100,7 @@ class action_plugin_fastwiki extends DokuWiki_Action_Plugin {
 	* @param {mixed} $param  - The fifth argument to register_hook().
 	*/
 	public function unknown_action(Doku_Event &$event, $param) {
-		if ($event->data == 'fastwiki_preload')
+		if ($event->data == 'fastedit_preload')
 			$event->preventDefault();
 	}
 
@@ -119,7 +119,7 @@ class action_plugin_fastwiki extends DokuWiki_Action_Plugin {
 		// For partials, we don't want output from subscribe actions -- just success/error messages.
 		if ($this->m_orig_act == 'subscribe' && $INPUT->str('sub_action'))
 			$this->m_no_content = true;
-		else if ($this->getConf('preload') && $this->m_orig_act == 'fastwiki_preload')
+		else if ($this->getConf('preload') && $this->m_orig_act == 'fastedit_preload')
 			$event->preventDefault();
 	}
 
@@ -132,7 +132,7 @@ class action_plugin_fastwiki extends DokuWiki_Action_Plugin {
 	*/
 	public function block_headers(Doku_Event &$event, $param) {
 		global $INPUT;
-		if ($INPUT->str('fastwiki_preload_proxy'))
+		if ($INPUT->str('fastedit_preload_proxy'))
 			$event->preventDefault();
 	}
 
@@ -160,12 +160,12 @@ class action_plugin_fastwiki extends DokuWiki_Action_Plugin {
 		if (!$this->m_inPartial)
 			return;
 		global $ACT, $INPUT, $ID, $INFO;
-		$preload = $this->getConf('preload') && $this->m_orig_act == 'fastwiki_preload';
+		$preload = $this->getConf('preload') && $this->m_orig_act == 'fastedit_preload';
 
 		// Output error messages.
 		html_msgarea();
 
-		$compareid = $INPUT->str('fastwiki_compareid');
+		$compareid = $INPUT->str('fastedit_compareid');
 		if ($compareid && (auth_quickaclcheck($ID) != auth_quickaclcheck($compareid)))
 			echo 'PERMISSION_CHANGE';
 
@@ -211,7 +211,7 @@ class action_plugin_fastwiki extends DokuWiki_Action_Plugin {
 	public function pre_render(Doku_Event &$event, $param) {
 		global $ACT, $INPUT, $ID;
 		if (!$this->m_inPartial)
-			print '<div class="plugin_fastwiki_marker" style="display:none"></div>';
+			print '<div class="plugin_fastedit_marker" style="display:none"></div>';
 	}
 
 
@@ -222,7 +222,7 @@ class action_plugin_fastwiki extends DokuWiki_Action_Plugin {
 		global $INPUT, $_COOKIE, $ID;
 
 		$maxpages = $this->getConf('preload_batchsize');
-		$pages = explode(',', $INPUT->str('fastwiki_preload_pages'));
+		$pages = explode(',', $INPUT->str('fastedit_preload_pages'));
 		$count = min($maxpages, count($pages));
 		$headers = getallheaders();
 		$requests = array();
@@ -252,7 +252,7 @@ class action_plugin_fastwiki extends DokuWiki_Action_Plugin {
 				*/
 				$ch = curl_init(DOKU_URL.'doku.php');
 				curl_setopt($ch, CURLOPT_POST, 1);
-				curl_setopt($ch, CURLOPT_POSTFIELDS, "id={$newid}&partial=1&fastwiki_preload_proxy=1");
+				curl_setopt($ch, CURLOPT_POSTFIELDS, "id={$newid}&partial=1&fastedit_preload_proxy=1");
 				curl_setopt($ch, CURLOPT_COOKIE, $headers['Cookie']);
 				curl_setopt($ch, CURLOPT_USERAGENT, $headers['User-Agent']);
 				curl_setopt($ch, CURLOPT_HTTPHEADER, array('Accept-Language: ' . $headers['Accept-Language']));
@@ -319,9 +319,9 @@ class action_plugin_fastwiki extends DokuWiki_Action_Plugin {
 					"Content-Type: application/x-www-form-urlencoded; charset=UTF-8",
 					//"Accept: text/plain, */*",
 					"", "");
-				$body = "id={$newid}&partial=1&fastwiki_preload_proxy=1";
+				$body = "id={$newid}&partial=1&fastedit_preload_proxy=1";
 
-print implode("\r\n", $headers) . "id={$newid}&partial=1&fastwiki_preload_proxy=1\n\n\n";
+print implode("\r\n", $headers) . "id={$newid}&partial=1&fastedit_preload_proxy=1\n\n\n";
 continue;
 				$remote = fsockopen($hostname, 80, $errno, $errstr, 5);
 				fwrite($remote, implode("\r\n", $headers) . $body);
